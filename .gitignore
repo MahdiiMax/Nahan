@@ -1,1 +1,8 @@
 /docs/internal/
+# Local virtual environment
+/.venv/
+
+# Python / pytest artifacts
+.pytest_cache/
+__pycache__/
+*.py[cod]

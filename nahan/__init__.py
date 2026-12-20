@@ -1,0 +1,1 @@
+"""Nahan: a threshold password manager hidden in PNG images."""
