@@ -1,4 +1,5 @@
 /docs/internal/
+
 # Local virtual environment
 /.venv/
 
@@ -6,3 +7,6 @@
 .pytest_cache/
 __pycache__/
 *.py[cod]
+
+# Local scratch files for manual CLI tests
+/.scratch/
