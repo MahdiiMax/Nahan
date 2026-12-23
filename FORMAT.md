@@ -17,6 +17,19 @@ nonce(12) || ciphertext(variable) || tag(16)
 - Same plaintext twice -> different blobs; both decrypt correctly.
 - Wrong key or any 1-byte change -> `DecryptionError`.
 
+## Shamir share
+
+`split_key(key, n, k)` uses `shamir-mnemonic` with one group `(k, n)` and an
+empty passphrase.
+
+Each share stored in a container is the **full 33-word SLIP-39 mnemonic**,
+UTF-8 encoded (~226-242 bytes), tagged with index `1..n` (the library's
+`0..n-1` index is shifted by +1).
+
+Do not store `Share.value` alone: it is only the GF(256) share of the
+encrypted master secret (EMS), without the parameters `combine_mnemonics`
+needs to reconstruct it.
+
 ## Internal test file layout
 
 salt(16) || payload_blob
