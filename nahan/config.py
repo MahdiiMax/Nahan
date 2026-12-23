@@ -8,3 +8,6 @@ GCM_TAG_LEN = 16
 
 SALT_LEN = 16
 CONTEXT_PAYLOAD = b"nahan-payload"
+
+DEFAULT_N = 10
+DEFAULT_K = 8
