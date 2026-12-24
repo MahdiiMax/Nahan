@@ -30,6 +30,22 @@ Do not store `Share.value` alone: it is only the GF(256) share of the
 encrypted master secret (EMS), without the parameters `combine_mnemonics`
 needs to reconstruct it.
 
+## Header (47 bytes plaintext)
+
+Serialized big-endian as `>5sBBBBI32sH`:
+
+| Field | Size |
+| --- | --- |
+| magic `NAHAN` | 5 |
+| version `1` | 1 |
+| share index `1..n` | 1 |
+| threshold `k` | 1 |
+| total `n` | 1 |
+| password ciphertext length | 4 |
+| SHA-256 of password ciphertext | 32 |
+| key-share length | 2 |
+| **Total** | **47** |
+
 ## Internal test file layout
 
 salt(16) || payload_blob
