@@ -46,6 +46,18 @@ Serialized big-endian as `>5sBBBBI32sH`:
 | key-share length | 2 |
 | **Total** | **47** |
 
+## Container
+
+`salt(16) || encrypted_header(75) || wrapped_key_share(variable) || password_ciphertext(variable)`
+
+- `salt` is random per record, plaintext, and identical across all `n` images.
+- `wrapped_key_share` is a Shamir share of `K_wrapped = K XOR payload_key`,
+  not of raw `K`.
+- `password_ciphertext` is encrypted under `K`; its SHA-256 lives inside
+  the encrypted header.
+- Without `header_key`, the whole container is indistinguishable from
+  random bytes, including the fact that it is a Nahan file at all.
+
 ## Internal test file layout
 
 salt(16) || payload_blob
