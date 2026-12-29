@@ -2,3 +2,5 @@ pytest
 cryptography
 argon2-cffi
 shamir-mnemonic
+Pillow
+numpy

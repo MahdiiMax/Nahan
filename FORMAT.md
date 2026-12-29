@@ -58,6 +58,25 @@ Serialized big-endian as `>5sBBBBI32sH`:
 - Without `header_key`, the whole container is indistinguishable from
   random bytes, including the fact that it is a Nahan file at all.
 
+## Carrier
+
+Each container is embedded into its own PNG cover image by replacing only
+the least-significant bit of each channel.
+
+- The cover is read as `RGB` (3 channels per pixel, row-major order: R then
+  G then B for each pixel).
+- The first 32 channel LSBs hold the container length as an unsigned 32-bit
+  big-endian integer; subsequent channel LSBs hold the container bytes,
+  most-significant bit first within each byte.
+- Capacity is `width * height * 3` bits. At most
+  `(width * height * 3 - 32) // 8` container bytes fit. Embedding more
+  raises `CapacityError` before any output file is written.
+- Extraction reads the 32-bit length first and raises `CapacityError` if
+  that length exceeds the image capacity.
+- Carrier files must remain lossless PNG and must be transferred without
+  recompression or resizing; services that re-encode to JPEG or resize
+  images silently destroy LSB data.
+
 ## Internal test file layout
 
 salt(16) || payload_blob
