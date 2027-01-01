@@ -77,6 +77,41 @@ the least-significant bit of each channel.
   recompression or resizing; services that re-encode to JPEG or resize
   images silently destroy LSB data.
 
+## Record pipeline
+
+`create_record` and `reconstruct_record` tie key derivation, key wrapping,
+Shamir sharing, container packing, and PNG LSB embedding together for one
+record. Record parameters must satisfy `1 <= k <= n <= 16`.
+
+- Creation picks one fresh random 16-byte `salt` per record, shared by all
+  `n` containers. `header_key` and `payload_key` are both derived from
+  `master_password` and this `salt` via Argon2id, using the distinct
+  contexts `nahan-header` and `nahan-payload`.
+- A fresh random 32-byte key `K` is generated per record. The password is
+  encrypted once under `K` as `password_ciphertext`, and that identical
+  ciphertext is copied into every container.
+- Shamir (SLIP-39) splits `K_wrapped = K XOR payload_key`, never raw `K`.
+  Each share is stored as its UTF-8 mnemonic bytes with `share_index` in
+  `1..n`. Recovering `K_wrapped` alone is useless without `payload_key`.
+- Each share is packed into its own container (each encrypted header has
+  its own fresh nonce) and embedded into a separate cover PNG in
+  `output_dir`, named `1.png` through `n.png` in share-index order.
+- Reconstruction extracts each image, reads its plaintext `salt` prefix,
+  derives `header_key` once per distinct `salt`, and tries `unpack`.
+  Images that fail extraction or unpacking (or fail magic, version, or
+  `k`/`n` sanity checks) are discarded without counting.
+- Valid shares are grouped by `(salt, k, n)` and deduplicated by
+  `share_index`, so duplicate images never count twice and shares from
+  different records never mix. Once a group holds at least `k` distinct
+  shares, `k` of them recover `K_wrapped`; `payload_key` is derived for
+  that group's `salt` and `K = K_wrapped XOR payload_key` is used to
+  decrypt that group's `password_ciphertext`.
+- If no group recovers the password — because fewer than `k` valid images
+  were given, `master_password` is wrong, or images are non-Nahan or
+  corrupted — reconstruction raises `ContainerError("invalid container")`
+  with exception chaining suppressed. All failures are indistinguishable
+  and never reveal how many shares were valid.
+
 ## Internal test file layout
 
 salt(16) || payload_blob
